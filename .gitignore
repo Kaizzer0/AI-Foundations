@@ -48,3 +48,4 @@ __pycache__/
 /logs/tests/browser-temp/
 /logs/tests/pytest-temp/
 /logs/backend/tmp/
+/assets/test-summary.json

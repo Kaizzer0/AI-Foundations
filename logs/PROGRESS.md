@@ -12,3 +12,5 @@
 - 2026-12-03 ICT · WEB-01, DOC-01. Đã chạy 24 ca pytest, TypeScript/Vite build, khởi động lại dự án, lưu so sánh ba truy vấn Stanford và 12 ảnh dự đoán. Kịch bản và đối chiếu ở docs/. Đang hoàn tất Playwright.
 
 - 2026-12-03 15:04 ICT · WEB-02, DOC-01. Playwright 4/4 sau khi chạy bản build tĩnh, sửa locator tiếng Việt và kiểm tra toàn bộ ba module. Chrome không có request ra ngoài trong kịch bản offline. Lưu ảnh 1366x768, 1920x1080, 390x844 và ảnh ba module trong logs/screenshots/20261203-150310/. Upstream origin/main đã xác minh.
+
+- 2026-12-03 15:07 ICT · WEB-02, GIT-01. Đã push và xác minh commit 4b4ff94 trên main. Thêm phần hiển thị điểm grader và kết quả Test Food-101 từ log thực tế, bảng năm lớp recall thấp nhất và diễn giải bitmask. Build và Chrome 4/4 sau cập nhật. Ảnh phiên 20261203-150722.

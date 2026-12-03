@@ -273,9 +273,12 @@ function StanfordDemo({ topic, locations, network, references }: {
             const index = result.waypoint_indices[tag];
             return [label(tag), index ?? '—', index == null ? '—' : result.path[index].mask];
           })} />}
+        {result.waypoint_tags.length === 2 && <p className="muted">
+          00 · Chưa ghé. 01 · {label(result.waypoint_tags[0])}. 10 · {label(result.waypoint_tags[1])}. 11 · Đã ghé cả hai.
+        </p>}
       </> : <Notice type="error">Không tìm được tuyến thỏa các thẻ đích và waypoint đã chọn.</Notice>}
       {compare && <Table heads={['Thuật toán', 'Quãng đường', 'Số cạnh', 'Trạng thái', 'Thời gian', 'Hợp lệ']}
-        rows={Object.values(compare).map((entry) => [entry.algorithm.toUpperCase(), entry.cost == null ? '—' : `${number(entry.cost)} m`, entry.edges,
+        rows={Object.values(compare).map((entry) => [entry.algorithm === 'astar' ? 'A*' : 'UCS', entry.cost == null ? '—' : `${number(entry.cost)} m`, entry.edges,
           number(entry.states, 0), `${number(entry.elapsed_ms)} ms`, entry.valid ? 'Có' : 'Không'])} />}
       {topic === 'astar' && <div className="formula"><MathText latex={String.raw`f(n)=g(n)+h(n)\qquad c^{\prime}(u,v)=c(u,v)+h(v)-h(u)`} /></div>}
       <p className="muted">{topic === 'astar' ? 'Thời gian A* gồm cả khởi tạo heuristic. Quãng đường lấy từ tổng khoảng cách cạnh của bản đồ.' : 'Điểm đến được xác định theo thẻ đích. Kết quả phụ thuộc vào thẻ và cạnh được lưu trong bản đồ.'}</p>

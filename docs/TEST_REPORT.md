@@ -9,8 +9,8 @@ Thực hiện ngày 03/12/2026 trên Windows với Python 3.12.10, Node 24.15.0,
 | Route grader | 15,5/15,5. 21 phần basic đạt, 13 phần hidden chạy không lỗi trong giới hạn của grader | `logs/route-planning/20261203-143147-398-grader-all.log` |
 | Logic grader | 30/30 và 6/6 điểm cộng. Có kết quả từng phần, gồm ba luật Semantic Parsing | `logs/logic/20261203-142932-365-grader-all.log` |
 | API pytest | 24/24 PASS. Có kiểm tra tệp ảnh hỏng, quá kích thước, thiếu checkpoint, 8 lưới, tuyến mẫu, A*, waypoint, bảng chân trị, suy luận và mâu thuẫn | `logs/tests/20261203-145420-322-pytest.log` |
-| Build frontend | TypeScript và Vite PASS, tài nguyên JS/CSS, font KaTeX phục vụ cục bộ | `logs/frontend/20261203-150236-028-build.log` |
-| Website Chrome | 4/4 PASS. Điều hướng, responsive, không có request ra ngoài, tải và kéo thả ảnh, tìm tuyến, mô phỏng, truy vấn và reset | `logs/tests/20261203-150310-767-playwright.log`, `logs/screenshots/20261203-150310/` |
+| Build frontend | TypeScript và Vite PASS, tài nguyên JS/CSS, font KaTeX phục vụ cục bộ | `logs/frontend/20261203-150655-214-build.log` |
+| Website Chrome | 4/4 PASS. Điều hướng, responsive, không có request ra ngoài, tải và kéo thả ảnh, tìm tuyến, mô phỏng, truy vấn và reset | `logs/tests/20261203-150722-756-playwright.log`, `logs/screenshots/20261203-150722/` |
 
 ## Food-101 đo lại
 
@@ -44,3 +44,5 @@ Bản sao `path.json` ban đầu chứa tuyến amenity=food và khớp từng v
 - Vite dev gặp cache do hai ngữ cảnh quyền Windows khác nhau. Script trình diễn phục vụ bản build cục bộ với proxy API. Playwright chạy qua chế độ này.
 - Grader Route chạy trước khi osmium được cài xong báo thiếu module. Lượt chạy sau cài đạt toàn bộ điểm basic.
 - Pytest có cảnh báo deprecation từ Starlette TestClient với anyio. Các phép kiểm thử hoàn tất.
+
+Tổng quan và các module hiển thị tóm tắt lấy từ log đã chạy. Tạo lại tóm tắt cục bộ bằng `.\.venv\Scripts\python.exe scripts/summarize_checks.py` sau khi có kết quả mới.

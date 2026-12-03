@@ -83,6 +83,9 @@ function Assessment({ metrics }: { metrics: Metrics }) {
     </>}
     {row && <details>
       <summary>Classification report và ma trận nhầm lẫn theo lớp</summary>
+      <p className="muted">Năm lớp Recall thấp nhất trong tập đã chọn</p>
+      <Table heads={['Lớp', 'Recall', 'F1']} rows={[...choices].sort((a, b) => a.recall - b.recall)
+        .slice(0, 5).map((entry) => [label(entry.label), PERCENT(entry.recall), PERCENT(entry.f1)])} />
       <div className="form-row">
         <label>Tập đánh giá<select value={splits[split] ? split : 'val'} onChange={(event) => setSplit(event.target.value)}>
           {Object.keys(splits).map((key) => <option value={key} key={key}>{key === 'val' ? 'Validation' : 'Test'}</option>)}
