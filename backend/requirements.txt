@@ -1,0 +1,9 @@
+fastapi==0.115.12
+uvicorn==0.34.3
+python-multipart==0.0.20
+osmium==4.3.1
+plotly==6.1.2
+pandas==2.2.3
+Pillow==11.3.0
+pytest==8.4.0
+httpx==0.28.1
