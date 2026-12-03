@@ -4,6 +4,7 @@ from functools import lru_cache
 import json
 import logging
 from pathlib import Path
+from pickle import UnpicklingError
 import subprocess
 import sys
 from typing import Annotated, Literal
@@ -109,7 +110,7 @@ async def food_predict(file: UploadFile | None = File(default=None), sample_id: 
         raise HTTPException(400, str(error)) from error
     except OverflowError as error:
         raise HTTPException(413, str(error)) from error
-    except (FileNotFoundError, RuntimeError, ImportError) as error:
+    except (OSError, RuntimeError, ImportError, UnpicklingError, KeyError) as error:
         logger.warning('Food inference unavailable: %s', error)
         raise HTTPException(503, 'Mô hình Food-101 chưa sẵn sàng. Kiểm tra trạng thái mô hình.') from error
 

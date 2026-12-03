@@ -16,6 +16,8 @@ New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
 $encoding = [Text.UTF8Encoding]::new($false)
 $stream = [IO.StreamWriter]::new($target, $false, $encoding)
 $stream.AutoFlush = $true
+$priorEncoding = [Console]::OutputEncoding
+[Console]::OutputEncoding = $encoding
 $code = 1
 Push-Location -LiteralPath $location
 try {
@@ -27,6 +29,7 @@ try {
     $code = $LASTEXITCODE
 } finally {
     $stream.Dispose()
+    [Console]::OutputEncoding = $priorEncoding
     Pop-Location
     [IO.File]::AppendAllText((Join-Path $root 'logs/COMMAND_HISTORY.log'), "$stamp ICT | $location | $Executable $($Arguments -join ' ') | $code | $target" + [Environment]::NewLine, $encoding)
 }

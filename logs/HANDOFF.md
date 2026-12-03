@@ -1,5 +1,10 @@
 # Bàn giao
 
-Đã xác minh đúng gói Stanford, chạy grader Route 15.5/15.5 và Logic 30/30 + 6/6 điểm cộng. Giữ bản sao báo cáo và mã Stanford cục bộ. Đang tải Food-101 và cài PyTorch CUDA. Đang triển khai frontend và kiểm thử REST.
+Demo đang chạy tại http://127.0.0.1:5173. Backend http://127.0.0.1:8000. `logs/backend/servers.json` giữ trạng thái tiến trình. Chạy `.\start.ps1` để khởi động hoặc xác nhận hai dịch vụ còn hoạt động.
 
-Local branch demo/implementation, origin Kaizzer0/AI-Foundations. GitHub báo Public, chờ người dùng làm rõ trước khi push.
+- Food-101 đã kiểm tra 101.000 ảnh, manifest 60.594/15.150/25.250. Lượt huấn luyện đủ 30 epoch, resume từ epoch 2, chọn checkpoint epoch 5 theo Validation. Dùng `models/food101/best.pt`. Test Top-1 73,75%, Top-5 92,77%, Macro-F1 73,72%.
+- Stanford grader Route đạt 15,5/15,5, Logic đạt 30/30 và 6/6 điểm cộng. Bộ chấm giữ nguyên. Các lượt failed trước khi sửa vẫn được giữ trong log.
+- API 24/24. Playwright 4/4. Vite production build thành công. [Lịch sử kiểm thử](../docs/TEST_REPORT.md) và [ảnh chụp](screenshots/20261203-150310/) ghi bằng chứng.
+- Git root AI-Foundations. `main` theo dõi `origin/main` ở Kaizzer0/AI-Foundations. Bản công khai chứa tệp đã rà soát. Thư viện và lời giải Stanford, bản sao báo cáo, dataset, checkpoint và log thô nằm trong bản cục bộ.
+
+Nếu tiếp tục, ưu tiên đọc [giới hạn](../docs/KNOWN_LIMITATIONS.md). Việc tái lập nguyên checkpoint epoch 26 cần ZIP/config/checkpoint của nhóm. Không cần chạy huấn luyện lại để dùng checkpoint hiện tại.

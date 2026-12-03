@@ -43,3 +43,8 @@ __pycache__/
 /backend/logic_service.py
 /assets/demo-reference.json
 /tests/local/
+/frontend/.vite-cache/
+/logs/tests/playwright/
+/logs/tests/browser-temp/
+/logs/tests/pytest-temp/
+/logs/backend/tmp/

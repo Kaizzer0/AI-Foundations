@@ -3,15 +3,16 @@
 | Mã | Nhiệm vụ | Trạng thái |
 |---|---|---|
 | ENV-01 | Xác minh phạm vi, báo cáo và tài nguyên | DONE |
-| ENV-02 | Cài môi trường và xác minh nguồn | IN PROGRESS |
-| FOOD-01 | Tìm dữ liệu, ảnh mẫu, checkpoint | IN PROGRESS |
-| FOOD-02 | Chuẩn bị split, train, resume và đánh giá | TODO |
-| FOOD-03 | Tích hợp dự đoán Food-101 | TODO |
+| ENV-02 | Cài Python, npm, PyTorch và xác minh nguồn | DONE |
+| FOOD-01 | Kiểm tra Food-101, ảnh mẫu và checkpoint | DONE |
+| FOOD-02 | Chuẩn bị split, huấn luyện 30 epoch, resume và đánh giá | DONE |
+| FOOD-03 | Dự đoán Top-5, ảnh tải lên và biểu đồ | DONE |
+| FOOD-04 | Tái lập đúng checkpoint epoch 26 ban đầu | BLOCKED — ZIP, checkpoint, cấu hình gốc chưa có |
 | ROUTE-01 | Tái sử dụng bài tập và chạy grader | DONE |
-| ROUTE-02 | Grid, tuyến Stanford, A* và mô phỏng | TODO |
-| LOGIC-01 | Lấy starter Stanford và chạy grader | DONE |
-| LOGIC-02 | Logic mệnh đề, vị từ, puzzle, ngữ pháp | TODO |
-| WEB-01 | Backend REST và frontend tiếng Việt | IN PROGRESS |
-| WEB-02 | Khởi động, demo mode và kiểm thử trình duyệt | TODO |
-| DOC-01 | Đối chiếu hình/bảng và hướng dẫn trình diễn | TODO |
-| GIT-01 | Git cục bộ và commit | IN PROGRESS |
+| ROUTE-02 | Grid, tuyến Stanford, A* và mô phỏng | DONE |
+| LOGIC-01 | Lấy mã Stanford và chạy grader | DONE |
+| LOGIC-02 | Logic mệnh đề, vị từ, puzzle, ngữ pháp | DONE |
+| WEB-01 | Backend REST, frontend tiếng Việt, setup và start/stop | DONE |
+| WEB-02 | Xác minh trình duyệt và kịch bản offline | DONE |
+| DOC-01 | Đối chiếu hình/bảng và kịch bản 12 phút | DONE |
+| GIT-01 | Git, lọc tài nguyên, push và đổi tên nhánh main | DONE |

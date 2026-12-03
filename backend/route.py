@@ -1,6 +1,5 @@
 """Web adapter for the Stanford search problems and their unmodified UCS."""
 from functools import lru_cache
-import json
 from math import isfinite
 from pathlib import Path
 import sys

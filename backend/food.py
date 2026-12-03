@@ -1,8 +1,10 @@
 """Food-101 inference with a locally verified checkpoint."""
 from functools import lru_cache
+from hashlib import sha256
 from io import BytesIO
 import json
 import os
+from pickle import UnpicklingError
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -23,6 +25,11 @@ REFERENCE = {
 def samples():
     index = SAMPLES / 'samples.json'
     return json.loads(index.read_text(encoding='utf-8')) if index.is_file() else []
+
+@lru_cache(maxsize=1)
+def known_labels(manifest_path, modified):
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    return {row['sha256']: row['label'] for split in manifest['splits'].values() for row in split}
 
 def checkpoint_path():
     configured = os.getenv('FOOD_CHECKPOINT')
@@ -52,7 +59,7 @@ def status():
         return dict(ready=False, model='EfficientNet-B0', message='Chưa có checkpoint Food-101.')
     try:
         _, state, _ = model_for(checkpoint, checkpoint.stat().st_mtime_ns)
-    except (OSError, ValueError, RuntimeError, ImportError):
+    except (OSError, ValueError, RuntimeError, ImportError, UnpicklingError, KeyError):
         return dict(ready=False, model='EfficientNet-B0', message='Checkpoint hoặc môi trường PyTorch không hợp lệ.')
     return dict(ready=True, model='EfficientNet-B0', labels=101, epoch=state['epoch'], origin=state['origin'],
                 message='Mô hình đã sẵn sàng.')
@@ -89,6 +96,10 @@ def predict(image_bytes=None, sample_id=None):
             image = ImageOps.exif_transpose(source).convert('RGB')
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
         raise ValueError('Không đọc được ảnh JPEG, PNG hoặc WebP.') from error
+
+    manifest = ROOT / 'datasets/food101-manifest.json'
+    if label is None and manifest.is_file():
+        label = known_labels(manifest, manifest.stat().st_mtime_ns).get(sha256(image_bytes).hexdigest())
 
     checkpoint = checkpoint_path()
     if not checkpoint.is_file():

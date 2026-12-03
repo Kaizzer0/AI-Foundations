@@ -6,3 +6,9 @@
 
 - 2026-12-03 ICT · ROUTE-01, LOGIC-01, WEB-01. Route 15.5/15.5, Logic 30/30 và 6/6 điểm cộng. Adapter backend đã được tạo. Nguồn và phạm vi phân phối ghi trong docs/DATA_SOURCES.md.
 - 2026-12-03 ICT · GIT-01. Git root đã đối chiếu, origin được thêm. Nhánh demo/implementation tránh cập nhật main. Metadata GitHub xác nhận remote Public, chờ xác nhận phạm vi xuất bản.
+
+- 2026-12-03 ICT · GIT-01. Đã đẩy checkpoint 85cffd2 sau khi người dùng duyệt Public, đổi tên cùng ref thành main và đồng bộ origin/main. Không có merge.
+- 2026-12-03 ICT · FOOD-02, FOOD-03. Dataset 101.000 ảnh, split hợp lệ và khớp kích thước báo cáo. EfficientNet-B0 huấn luyện đủ 30 epoch, resume từ 2, epoch 5 cho val loss thấp nhất. Test Top-1 73,75%, Top-5 92,77%, Macro-F1 73,72%, loss 0,9614. Tệp mô hình models/food101/best.pt.
+- 2026-12-03 ICT · WEB-01, DOC-01. Đã chạy 24 ca pytest, TypeScript/Vite build, khởi động lại dự án, lưu so sánh ba truy vấn Stanford và 12 ảnh dự đoán. Kịch bản và đối chiếu ở docs/. Đang hoàn tất Playwright.
+
+- 2026-12-03 15:04 ICT · WEB-02, DOC-01. Playwright 4/4 sau khi chạy bản build tĩnh, sửa locator tiếng Việt và kiểm tra toàn bộ ba module. Chrome không có request ra ngoài trong kịch bản offline. Lưu ảnh 1366x768, 1920x1080, 390x844 và ảnh ba module trong logs/screenshots/20261203-150310/. Upstream origin/main đã xác minh.
