@@ -29,8 +29,8 @@ const STEPS = [
 const DISHES: Record<string, string> = {
   pho: 'Phở', seaweed_salad: 'Salad rong biển', macaroni_and_cheese: 'Mì ống phô mai',
   chocolate_mousse: 'Mousse sô-cô-la', waffles: 'Bánh waffle', french_fries: 'Khoai tây chiên',
-  fried_rice: 'Cơm chiên', chicken_wings: 'Cánh gà', ice_cream: 'Kem', spring_rolls: 'Chả giò (Spring rolls)',
-  hot_and_sour_soup: 'Canh chua cay (Hot and sour soup)', dumplings: 'Bánh bao và há cảo (Dumplings)',
+  fried_rice: 'Cơm chiên', chicken_wings: 'Cánh gà', chicken_curry: 'Cà ri gà', peking_duck: 'Vịt quay Bắc Kinh', ice_cream: 'Kem',
+  hot_and_sour_soup: 'Canh chua cay (Hot and sour soup)',
   beef_carpaccio: 'Carpaccio bò', caesar_salad: 'Salad Caesar', club_sandwich: 'Sandwich kẹp nhiều lớp (Club sandwich)',
 };
 const dish = (key: string) => DISHES[key] ?? label(key);

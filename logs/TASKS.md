@@ -20,3 +20,4 @@
 | UI-03 | Phân loại món ăn và sơ đồ sáu bước | DONE |
 | UI-04 | Thiết lập hành trình, bản đồ và hủy kết quả cũ | DONE |
 | UI-05 | Đồng bộ bảng chân trị và diễn giải kết luận suy luận | DONE |
+| UI-06 | Kiểm thử hồi quy, responsive và tinh chỉnh trình chiếu | DONE |

@@ -22,3 +22,5 @@
 - 2026-12-08 11:30 ICT · UI-04. Thiết lập hành trình, bản đồ và hủy kết quả cũ. Build và Playwright 6/6. Kiểm tra tuyến 0 m và phản hồi trả về trễ sau khi đổi điểm đến.
 
 - 2026-12-08 11:32 ICT · UI-05. Đồng bộ bảng chân trị và diễn giải kết luận suy luận. Build, Playwright 6/6 và pytest API 24/24.
+
+- 2026-12-08 11:41 ICT · UI-06. Kiểm thử hồi quy, responsive và tinh chỉnh trình chiếu. Build và Playwright 14/14. Kiểm tra riêng Chrome với hai tiến trình mới trên 5174 và 8012, không lỗi console hoặc HTTP.

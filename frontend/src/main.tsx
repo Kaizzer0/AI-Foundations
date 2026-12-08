@@ -30,7 +30,7 @@ function Home({ team, connection }: { team?: Team; connection: Connection }) {
     <section className="hero">
       <div className="hero-text">
         <span className="hero-course">CT223H · TRƯỜNG ĐẠI HỌC CẦN THƠ</span>
-        <h1>Nền tảng Trí tuệ nhân tạo</h1>
+        <h1>Nền tảng<br />Trí tuệ nhân tạo</h1>
         <p>Nhận diện hình ảnh, tìm đường và suy luận logic qua ba phần trình diễn tương tác.</p>
         <button type="button" className="button hero-button" onClick={() => {
           const modules = document.getElementById('modules');

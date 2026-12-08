@@ -271,6 +271,7 @@ const EXAMPLES = [
   'Every person likes some cat.',
   'Every cat is a mammal.',
   'Every person likes some mammal?',
+  'Every tabby is a cat.',
   'There is some cat that every person likes.',
   'If a person likes a cat then the former feeds the latter.',
 ];
@@ -324,7 +325,8 @@ function Semantic({ ready, draft, setDraft }: { ready: boolean; draft: SemanticD
       <details open>
         <summary>Câu mẫu được hỗ trợ</summary>
         <div className="example-list">{EXAMPLES.map((item) => <button type="button" className="secondary" lang="en" key={item}
-          aria-pressed={sentence === item} onClick={() => changeSentence(item)}>{item}</button>)}</div>
+          aria-pressed={sentence === item} title={item.includes(' that every ') ? 'Dùng Chỉ phân tích để xem công thức của câu có lượng từ lồng nhau' : undefined}
+          onClick={() => changeSentence(item)}>{item}</button>)}</div>
       </details>
     </Panel>
     <Panel title="Cơ sở tri thức">

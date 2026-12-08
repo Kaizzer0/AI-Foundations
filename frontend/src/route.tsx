@@ -82,9 +82,10 @@ const MARKERS = {
   both: { color: '#534693', symbol: '◎', label: 'Xuất phát và điểm đến' },
 };
 
-function mapMarker(layer: L.LayerGroup, point: Point, kind: MarkerKind) {
+function mapMarker(layer: L.LayerGroup, point: Point, kind: MarkerKind, tag?: string) {
   const marker = MARKERS[kind];
-  const title = marker.label + ' · ' + label(point.tags.find((tag) => tag.startsWith('landmark=')) ?? point.tags.find((tag) => tag.startsWith('amenity=')) ?? point.id);
+  const name = tag ?? point.tags.find((item) => item.startsWith('landmark=')) ?? point.tags.find((item) => item.startsWith('amenity=')) ?? point.id;
+  const title = marker.label + ' · ' + label(name);
   const symbol = document.createElement('span');
   symbol.textContent = marker.symbol;
   symbol.style.color = marker.color;
@@ -150,8 +151,8 @@ function CampusMap({ network, landmarks, config, result, step }: {
       if (point && point.id !== start?.id && point.id !== end?.id) unique.set(point.id, point);
     }
     unique.forEach((point) => mapMarker(layer, point, 'waypoint'));
-    if (start) mapMarker(layer, start, start.id === end?.id ? 'both' : 'start');
-    if (end && end.id !== start?.id) mapMarker(layer, end, 'end');
+    if (start) mapMarker(layer, start, start.id === end?.id ? 'both' : 'start', config.start);
+    if (end && end.id !== start?.id) mapMarker(layer, end, 'end', config.end.startsWith('landmark=') ? config.end : undefined);
   }, [config, landmarks, network, result, showFinal]);
   useEffect(() => {
     const layer = traceLayer.current;
@@ -269,9 +270,7 @@ function GridDemo({ ready }: { ready: boolean }) {
   </div>;
 }
 
-function RouteResult({ result, end }: { result: Result; end: string }) {
-  const destination = result.path.at(-1);
-  const visited = Object.entries(result.waypoint_indices).sort(([, a], [, b]) => a - b).map(([tag]) => label(tag));
+function RouteResult({ result }: { result: Result }) {
   if (!result.found) return <Notice>Không tìm được tuyến thỏa điểm đến và các điểm trung gian đã chọn.</Notice>;
   return <div className="route-result">
     <h3>Kết quả tìm đường</h3>
@@ -280,9 +279,17 @@ function RouteResult({ result, end }: { result: Result; end: string }) {
       <Metric title="Số trạng thái đã khảo sát">{number(result.states, 0)}</Metric>
       <Metric title="Thời gian tìm kiếm">{number(result.elapsed_ms)} ms</Metric>
     </div>
-    <p>Điểm đến tìm được <strong>{label(destination?.tags.find((tag) => tag.startsWith('landmark=')) ?? end)}</strong></p>
-    {visited.length > 0 && <p>Điểm trung gian đã đi qua <strong>{visited.join(' → ')}</strong></p>}
     {!result.valid && <Notice type="error">Tuyến tìm được chưa thỏa các điểm đã chọn.</Notice>}
+  </div>;
+}
+
+function RouteStops({ result, end }: { result: Result; end: string }) {
+  const destination = result.path.at(-1);
+  const name = end.startsWith('landmark=') ? end : destination?.tags.find((tag) => tag.startsWith('landmark=')) ?? end;
+  const visited = Object.entries(result.waypoint_indices).sort(([, a], [, b]) => a - b).map(([tag]) => label(tag));
+  return <div className="route-stops">
+    <p>Điểm đến tìm được <strong>{label(name)}</strong></p>
+    {visited.length > 0 && <p>Điểm trung gian đã đi qua <strong>{visited.join(' → ')}</strong></p>}
   </div>;
 }
 
@@ -301,7 +308,16 @@ function ComparisonPanel({ comparison }: { comparison: Comparison }) {
       rows={Object.values(comparison).map((entry) => [entry.algorithm === 'astar' ? 'A*' : 'UCS',
         entry.cost == null ? '—' : `${number(entry.cost)} m`, number(entry.states, 0),
         `${number(entry.elapsed_ms)} ms`, entry.valid ? 'Có' : 'Không'])} />
-    {comparable ? <p className="comparison-note">{states} {time}</p> :
+    {comparable ? <>
+      <div className="comparison-bars" role="group" aria-label="So sánh số trạng thái đã khảo sát">
+        {[ucs, astar].map((entry) => <div key={entry.algorithm}>
+          <strong>{entry.algorithm === 'astar' ? 'A*' : 'UCS'}</strong>
+          <span className="progress-bar" aria-hidden="true"><span style={{ width: `${entry.states / Math.max(ucs.states, astar.states) * 100}%` }} /></span>
+          <span>{number(entry.states, 0)}</span>
+        </div>)}
+      </div>
+      <p className="comparison-note">{states} {time}</p>
+    </> :
       <p className="muted">Cần hai tuyến hợp lệ để đối chiếu mức giảm số trạng thái.</p>}
   </Panel>;
 }
@@ -415,12 +431,13 @@ function StanfordDemo({ topic, locations, network, ready }: {
         {output.error && <Notice type="error">{output.error}</Notice>}
       </Panel>
       <Panel title="Bản đồ Stanford">
-        {result ? <RouteResult result={result} end={config.end} /> :
+        {result ? <RouteResult result={result} /> :
           <Notice>{output.busy ? 'Đang tìm tuyến phù hợp…' : 'Chọn hành trình và nhấn nút tìm đường để xem kết quả.'}</Notice>}
+        <Playback values={playback} length={result?.expanded.length ?? 0} />
         <CampusMap network={network} landmarks={locations.landmarks} config={config} result={result} step={playback.step} />
         <MapLegend campus />
+        {result?.found && <RouteStops result={result} end={config.end} />}
         {comparison && result?.found && <p className="muted">Bản đồ và mô phỏng hiển thị tuyến A*.</p>}
-        <Playback values={playback} length={result?.expanded.length ?? 0} />
       </Panel>
     </div>
     {comparison && <ComparisonPanel comparison={comparison} />}
