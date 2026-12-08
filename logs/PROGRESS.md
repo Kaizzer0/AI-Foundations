@@ -16,3 +16,5 @@
 - 2026-12-03 15:07 ICT · WEB-02, GIT-01. Đã push và xác minh commit 4b4ff94 trên main. Thêm phần hiển thị điểm grader và kết quả Test Food-101 từ log thực tế, bảng năm lớp recall thấp nhất và diễn giải bitmask. Build và Chrome 4/4 sau cập nhật. Ảnh phiên 20261203-150722.
 
 - 2026-12-08 11:22 ICT · UI-01–02. Gỡ thông tin nội bộ và cập nhật khung trình diễn. Build và Playwright 4/4 ở mỗi mốc. Commit gỡ dữ liệu nội bộ b9bfa93.
+
+- 2026-12-08 11:24 ICT · UI-03. Phân loại món ăn và sơ đồ sáu bước. Build và Playwright 5/5, gồm mô hình chưa sẵn sàng và ảnh không hợp lệ.

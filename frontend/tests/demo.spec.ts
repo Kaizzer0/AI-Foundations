@@ -38,14 +38,16 @@ test('food samples, upload and real top-five', async ({ page, request }) => {
   const health = await (await request.get('/api/health')).json();
   expect(health.food.ready).toBe(true);
   await page.goto('/#food');
-  await page.getByRole('button', { name: 'Pho', exact: true }).click();
+  await page.getByRole('button', { name: 'Phở', exact: true }).click();
   await page.getByRole('button', { name: 'Phân loại ảnh' }).click();
   await expect(page.locator('.rank-list li')).toHaveCount(5);
-  await expect(page.getByText('Thời gian suy luận')).toBeVisible();
+  await expect(page.getByText('Thời gian xử lý')).toBeVisible();
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: `${screenshots}/food-predict.png`, fullPage: true });
   await page.locator('input[type=file]').setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('invalid') });
   await expect(page.getByRole('alert')).toContainText('JPEG');
+  await expect(page.getByRole('button', { name: 'Phân loại ảnh' })).toBeDisabled();
+  await expect(page.locator('.rank-list li')).toHaveCount(0);
   await page.locator('input[type=file]').setInputFiles(sample);
   await expect(page.getByAltText('Xem trước ảnh tải lên')).toBeVisible();
   await page.getByRole('button', { name: 'Phân loại ảnh' }).click();
@@ -114,4 +116,26 @@ test('propositional, first-order, puzzle, parity and parser', async ({ page }) =
   await expect(page.getByRole('alert')).toContainText('văn phạm');
   await page.getByRole('button', { name: 'Giải thích suy luận' }).click();
   await expect(page.getByRole('heading', { name: 'Explainability, Soundness và Completeness' })).toBeVisible();
+});
+
+test('food pipeline and unavailable model prevent prediction', async ({ page, request }) => {
+  const health = await (await request.get('/api/health')).json();
+  await page.route('**/api/health', (route) => route.fulfill({
+    json: { ...health, food: { ...health.food, ready: false } },
+  }));
+  const predictionRequests: string[] = [];
+  page.on('request', (req) => { if (req.url().endsWith('/api/food/predict')) predictionRequests.push(req.url()); });
+  await page.goto('/#food');
+  await expect(page.getByText('2/3 phần sẵn sàng')).toBeVisible();
+  await expect(page.getByText('Mô hình phân loại chưa sẵn sàng.')).toBeVisible();
+  await page.locator('input[type=file]').setInputFiles(sample);
+  await expect(page.getByAltText('Xem trước ảnh tải lên')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Phân loại ảnh' })).toBeDisabled();
+  const steps = page.locator('.process-pipeline > li');
+  await expect(steps).toHaveCount(6);
+  for (const [index, title] of ['Ảnh đầu vào', 'Tiền xử lý ảnh', 'Trích xuất đặc trưng', 'Vector đặc trưng (1.280 chiều)', 'Bộ phân loại tuyến tính', 'Kết quả Top-5'].entries()) {
+    await expect(steps.nth(index)).toContainText(title);
+  }
+  await expect(page.locator('.secondary-details details')).not.toHaveAttribute('open', '');
+  expect(predictionRequests).toEqual([]);
 });
