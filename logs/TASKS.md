@@ -22,3 +22,4 @@
 | UI-05 | Đồng bộ bảng chân trị và diễn giải kết luận suy luận | DONE |
 | UI-06 | Kiểm thử hồi quy, responsive và tinh chỉnh trình chiếu | DONE |
 | UI-07 | Khởi động lại khi dịch vụ demo vẫn đang chạy | DONE |
+| UI-08 | Bàn giao báo cáo UI/UX | DONE |

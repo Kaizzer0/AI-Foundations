@@ -20,3 +20,5 @@ Nếu tiếp tục, ưu tiên đọc [giới hạn](../docs/KNOWN_LIMITATIONS.md
 - UI-06 · Kiểm thử hồi quy, responsive và tinh chỉnh trình chiếu. Build và Playwright 14/14. Kiểm tra riêng Chrome với hai tiến trình mới trên 5174 và 8012, không lỗi console hoặc HTTP.
 
 - UI-07 · Khởi động lại khi dịch vụ demo vẫn đang chạy. start.ps1 PASS hai lần với PID backend ghi cũ, giữ PID hiện hành. Build và Playwright chọn lọc 1/1.
+
+- UI-08 · Bàn giao báo cáo UI/UX. Xác minh 23 liên kết minh chứng. Báo cáo ghi kết quả theo từng commit và giới hạn của các lượt thử.
