@@ -18,3 +18,4 @@
 | GIT-01 | Git, lọc tài nguyên, push và đổi tên nhánh main | DONE |
 | UI-01–02 | Gỡ thông tin nội bộ và cập nhật khung trình diễn | DONE |
 | UI-03 | Phân loại món ăn và sơ đồ sáu bước | DONE |
+| UI-04 | Thiết lập hành trình, bản đồ và hủy kết quả cũ | DONE |

@@ -49,6 +49,7 @@ const AMENITIES: Record<string, string> = {
   food: 'Địa điểm ăn uống', cafe: 'Quán cà phê', restaurant: 'Nhà hàng', fast_food: 'Quán ăn nhanh',
   parking: 'Bãi đỗ xe', bicycle_parking: 'Bãi đỗ xe đạp', bench: 'Ghế nghỉ', toilets: 'Nhà vệ sinh',
   drinking_water: 'Điểm nước uống', library: 'Thư viện', fountain: 'Đài phun nước',
+  loading_dock: 'Điểm bốc dỡ hàng', parking_entrance: 'Lối vào bãi đỗ xe',
 };
 export function label(value: string): string {
   const text = value.split('=').at(-1) ?? value;

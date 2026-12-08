@@ -57,11 +57,13 @@ test('food samples, upload and real top-five', async ({ page, request }) => {
 test('routes, waypoints, UCS/A* and simulation controls', async ({ page }) => {
   await page.goto('/#route');
   await expect(page.getByRole('heading', { name: 'Kết quả tìm đường' })).toBeVisible();
-  await page.getByLabel('Tuyến mẫu').selectOption('1');
+  await page.getByLabel('Hành trình mẫu').selectOption('1');
   const routeResult = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Kết quả tìm đường' }) });
   await expect(routeResult.getByText('Cantor Arts Center', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Unordered Waypoints' }).click();
+  await page.getByRole('button', { name: 'Tìm đường qua nhiều điểm' }).click();
   await expect(page.getByRole('heading', { name: 'Kết quả tìm đường' })).toBeVisible();
+  await expect(page.getByText(/Điểm trung gian đã đi qua/)).toContainText('Bookstore');
+  await page.getByText('Chi tiết thuật toán', { exact: true }).click();
   await expect(page.locator('td').getByText('Bookstore', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'So sánh UCS và A*' }).click();
   await expect(page.getByRole('columnheader', { name: 'Thuật toán' })).toBeVisible();
@@ -71,20 +73,20 @@ test('routes, waypoints, UCS/A* and simulation controls', async ({ page }) => {
   await page.getByRole('button', { name: 'Chạy mô phỏng', exact: true }).or(page.getByRole('button', { name: 'Tiếp tục', exact: true })).click();
   await page.getByRole('button', { name: 'Tạm dừng' }).click();
   await page.getByLabel('Tốc độ').fill('5');
-  await page.getByRole('button', { name: 'Hiện toàn bộ' }).click();
-  await page.getByRole('button', { name: 'Zoom in' }).click();
-  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await page.getByRole('button', { name: 'Hiển thị kết quả cuối' }).click();
+  await page.getByRole('button', { name: 'Phóng to' }).click();
+  await page.getByRole('button', { name: 'Thu nhỏ' }).click();
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({ path: `${screenshots}/route-waypoints.png`, fullPage: true });
   await page.getByRole('button', { name: 'Xóa Bookstore' }).click();
-  await page.getByLabel('Điểm trung gian').selectOption('landmark=bookstore');
-  await page.getByRole('button', { name: 'Thêm waypoint' }).click();
+  await page.getByLabel('Điểm trung gian', { exact: true }).selectOption('landmark=bookstore');
+  await page.getByRole('button', { name: 'Thêm điểm trung gian' }).click();
   await expect(page.getByRole('button', { name: 'Xóa Bookstore' })).toBeVisible();
-  await page.getByRole('button', { name: 'Grid City' }).click();
+  await page.getByRole('button', { name: 'Tìm đường trên lưới' }).click();
   await page.getByLabel('Hoành độ đích m').fill('2');
   await page.getByRole('button', { name: 'Chạy UCS' }).click();
   await expect(page.getByText('Chi phí đường đi')).toBeVisible();
-  await page.getByRole('button', { name: 'A* Search' }).click();
+  await page.getByRole('button', { name: 'Tìm kiếm A*' }).click();
   await expect(page.getByRole('columnheader', { name: 'Thuật toán' })).toBeVisible();
 });
 
@@ -138,4 +140,51 @@ test('food pipeline and unavailable model prevent prediction', async ({ page, re
   }
   await expect(page.locator('.secondary-details details')).not.toHaveAttribute('open', '');
   expect(predictionRequests).toEqual([]);
+});
+
+test('route edits clear results, reject late responses and handle same-point routes', async ({ page }) => {
+  await page.goto('/#route');
+  const outcome = page.getByRole('heading', { name: 'Kết quả tìm đường' });
+  await expect(outcome).toBeVisible();
+  await expect(page.getByLabel('Hàm ước lượng (Heuristic)')).toHaveCount(0);
+  const destination = page.getByLabel('Điểm đến', { exact: true });
+  await destination.selectOption('landmark=gates');
+  await expect(outcome).toHaveCount(0);
+  await expect(page.getByLabel('Hành trình mẫu')).toHaveValue('custom');
+  await page.getByRole('button', { name: 'Tìm đường', exact: true }).click();
+  await expect(outcome).toBeVisible();
+  await expect(page.locator('.route-result .metric').filter({ hasText: 'Quãng đường' })).toContainText('0 m');
+
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => { release = resolve; });
+  let received!: () => void;
+  const responseHeld = new Promise<void>((resolve) => { received = resolve; });
+  let completed!: () => void;
+  const handlerDone = new Promise<void>((resolve) => { completed = resolve; });
+  await page.route('**/api/route/search', async (route) => {
+    try {
+      const response = await route.fetch();
+      received();
+      await hold;
+      await route.fulfill({ response });
+    } finally { completed(); }
+  }, { times: 1 });
+  try {
+    const sent = page.waitForRequest('**/api/route/search');
+    await page.getByLabel('Hành trình mẫu').selectOption('0');
+    await sent;
+    await responseHeld;
+    await expect(page.getByRole('button', { name: 'Đang tìm đường…' })).toBeDisabled();
+    await destination.selectOption('landmark=bookstore');
+    await expect(outcome).toHaveCount(0);
+  } finally { release(); }
+  await handlerDone;
+  await expect(outcome).toHaveCount(0);
+  await page.getByLabel('Thuật toán').selectOption('astar');
+  await expect(page.getByLabel('Hàm ước lượng (Heuristic)')).toBeEnabled();
+  await page.getByLabel('Hàm ước lượng (Heuristic)').selectOption('no-waypoints');
+  await expect(page.getByText(/Tuyến trả về vẫn phải đi qua/)).toBeVisible();
+  await page.getByRole('button', { name: 'Tìm đường', exact: true }).click();
+  await expect(outcome).toBeVisible();
+  await expect(page.locator('.route-result')).toContainText('Bookstore');
 });

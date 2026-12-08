@@ -12,3 +12,5 @@ Nếu tiếp tục, ưu tiên đọc [giới hạn](../docs/KNOWN_LIMITATIONS.md
 - UI-01–02 · Gỡ thông tin nội bộ và cập nhật khung trình diễn. Build và Playwright 4/4 ở mỗi mốc. Commit gỡ dữ liệu nội bộ b9bfa93.
 
 - UI-03 · Phân loại món ăn và sơ đồ sáu bước. Build và Playwright 5/5, gồm mô hình chưa sẵn sàng và ảnh không hợp lệ.
+
+- UI-04 · Thiết lập hành trình, bản đồ và hủy kết quả cũ. Build và Playwright 6/6. Kiểm tra tuyến 0 m và phản hồi trả về trễ sau khi đổi điểm đến.

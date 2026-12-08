@@ -172,7 +172,7 @@ function App() {
         {page === 'home' && <Home team={team} connection={connection} />}
         <Suspense fallback={<Notice>Đang tải phần trình diễn…</Notice>}>
           {page === 'food' && <Food connected={connected} ready={health?.food.ready ?? false} />}
-          {page === 'route' && <Route />}
+          {page === 'route' && <Route ready={health?.route.ready ?? false} />}
           {page === 'logic' && <Logic />}
         </Suspense>
       </main>
