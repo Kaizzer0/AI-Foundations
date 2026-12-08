@@ -15,7 +15,6 @@ type Result = { algorithm: string; heuristic: string | null; found: boolean; pat
   cost: number | null; edges: number; states: number; elapsed_ms: number; waypoint_indices: Record<string, number>;
   waypoint_tags: string[]; valid: boolean };
 type Comparison = { ucs: Result; astar: Result };
-type References = { grid: string[][]; gridFormula: string; gridExplanation: string; referenceRoutes: { cost: number; edges: number }[] };
 type Topic = 'grid' | 'shortest' | 'waypoints' | 'astar';
 const TOPICS: [Topic, string][] = [['grid', 'Grid City'], ['shortest', 'Shortest Paths'], ['waypoints', 'Unordered Waypoints'], ['astar', 'A* Search']];
 
@@ -137,7 +136,7 @@ function GridMap({ result, step, m, n }: { result?: GridResult; step: number; m:
   return <canvas className="grid-map" ref={ref} width={900} height={450} role="img" aria-label="Lưới Grid City với trạng thái UCS đã mở rộng" />;
 }
 
-function GridDemo({ references }: { references?: References }) {
+function GridDemo() {
   const [m, setM] = useState(4);
   const [n, setN] = useState(3);
   const [shown, setShown] = useState<Coord>([4, 3]);
@@ -165,7 +164,7 @@ function GridDemo({ references }: { references?: References }) {
         </form>
         {error && <Notice type="error">{error}</Notice>}
         {result && <div className="metrics"><Metric title="Chi phí đường đi">{result.cost}</Metric><Metric title="Trạng thái mở rộng">{number(result.states, 0)}</Metric></div>}
-        {references && <><div className="formula"><MathText latex={references.gridFormula} /></div><p className="muted">{references.gridExplanation}</p></>}
+        <details><summary>Chi tiết thuật toán</summary><div className="formula"><MathText latex={String.raw`C^* = n + \frac{m(m+1)}{2}`} /></div><p>Với đích có tọa độ không âm, đi Bắc n bước tại x = 0 rồi đi Đông m bước cho chi phí tối ưu.</p></details>
       </Panel>
       <Panel title="Mô phỏng mở rộng trạng thái">
         <GridMap result={result} step={playback.step} m={shown[0]} n={shown[1]} />
@@ -173,12 +172,11 @@ function GridDemo({ references }: { references?: References }) {
         <div className="legend"><span><i className="green" />Xuất phát</span><span><i className="pink" />Đích</span><span><i className="pale" />Đã mở rộng</span><span><i className="blue" />Đường đi</span></div>
       </Panel>
     </div>
-    {references && <Panel title="Nhận định về UCS và đồ thị"><Table heads={['Nhận định', 'Kết quả', 'Giải thích']} rows={references.grid} /></Panel>}
   </>;
 }
 
-function StanfordDemo({ topic, locations, network, references }: {
-  topic: Exclude<Topic, 'grid'>; locations: Locations; network?: Network; references?: References;
+function StanfordDemo({ topic, locations, network }: {
+  topic: Exclude<Topic, 'grid'>; locations: Locations; network?: Network;
 }) {
   const presetIndex = topic === 'shortest' ? 0 : 2;
   const fallback = locations.presets[presetIndex];
@@ -197,10 +195,6 @@ function StanfordDemo({ topic, locations, network, references }: {
   const landmarks = useMemo(() => [...new Set(locations.landmarks.flatMap((item) => item.tags.filter((tag) => tag.startsWith('landmark='))))].sort(), [locations]);
   const playback = usePlayback(result?.expanded.length ?? 0);
   const current = { start, end, waypoints, algorithm, heuristic };
-  const selectedExample = locations.presets[selected];
-  const matchesExample = selectedExample && start === selectedExample.start && end === selectedExample.end &&
-    [...waypoints].sort().join() === [...selectedExample.waypoints].sort().join();
-  const ref = matchesExample ? references?.referenceRoutes[selected] : undefined;
 
   async function run(comparing = false, request = current) {
     runController.current?.abort();
@@ -253,7 +247,7 @@ function StanfordDemo({ topic, locations, network, references }: {
         </form>
         {error && <Notice type="error">{error}</Notice>}
       </Panel>
-      <Panel title="Bản đồ Stanford" extra={<span className="tag">Dữ liệu cục bộ</span>}>
+      <Panel title="Bản đồ Stanford">
         {!network && <Notice>Đang tải đồ thị bản đồ…</Notice>}
         <CampusMap network={network} landmarks={locations.landmarks} result={result} step={playback.step} />
         <Playback values={playback} length={result?.expanded.length ?? 0} />
@@ -267,7 +261,6 @@ function StanfordDemo({ topic, locations, network, references }: {
           <Metric title="Thời gian tìm kiếm">{number(result.elapsed_ms)} ms</Metric></div>
         <p>Đích thực tế <strong>{label(result.path.at(-1)?.tags.find((tag) => tag.startsWith('landmark=')) ?? end)}</strong> ·
           {' '}{result.valid ? 'Tuyến hợp lệ theo dữ liệu bản đồ.' : 'Tuyến chưa thỏa điều kiện.'}</p>
-        {ref && <p className="muted">Tham chiếu trong báo cáo {number(ref.cost)} m · {ref.edges} cạnh.</p>}
         {result.waypoint_tags.length > 0 && <Table heads={['Waypoint', 'Chỉ số trong tuyến', 'Bitmask sau khi ghé']}
           rows={result.waypoint_tags.map((tag) => {
             const index = result.waypoint_indices[tag];
@@ -290,22 +283,20 @@ export function Route() {
   const [topic, setTopic] = useState<Topic>('shortest');
   const [locations, setLocations] = useState<Locations>();
   const [network, setNetwork] = useState<Network>();
-  const [references, setReferences] = useState<References>();
   const [error, setError] = useState('');
   useEffect(() => {
     const ctl = new AbortController();
     const fail = (err: unknown) => { if (!ctl.signal.aborted) setError(message(err)); };
     api<Locations>('/api/route/locations', undefined, ctl.signal).then(setLocations).catch(fail);
     api<Network>('/api/route/network', undefined, ctl.signal).then(setNetwork).catch(fail);
-    api<References>('/assets-local/demo-reference.json', undefined, ctl.signal).then(setReferences).catch(() => {});
     return () => ctl.abort();
   }, []);
   return <>
     <div className="page-head"><h1>Route Planning</h1><p>Stanford CS221 Spring 2025 · Tìm đường bằng UCS và A*</p></div>
     <Tabs items={TOPICS} value={topic} onChange={setTopic} label="Bài toán tìm đường" />
     {error && <Notice type="error">{error}</Notice>}
-    {topic === 'grid' ? <GridDemo references={references} /> : locations ?
-      <StanfordDemo key={topic} topic={topic} locations={locations} network={network} references={references} /> :
+    {topic === 'grid' ? <GridDemo /> : locations ?
+      <StanfordDemo key={topic} topic={topic} locations={locations} network={network} /> :
       <Notice>Đang tải địa điểm Stanford…</Notice>}
   </>;
 }

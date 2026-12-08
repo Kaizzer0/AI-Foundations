@@ -2,22 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { api, label, message, number } from './api'
 import { Icon, Metric, Notice, Panel, Table } from './ui'
 
-type Sample = { id: string; label: string; url: string; figure: string };
+type Sample = { id: string; label: string; url: string };
 type Prediction = {
   top5: { label: string; score: number }[]; true_label: string | null;
-  inference_ms: number; epoch: number; origin: string;
+  inference_ms: number;
 };
 type Counts = { samples: number; top1: number; top5: number; macro_f1: number; loss: number; precision?: number; recall?: number };
 type Epoch = { epoch: number; train: Counts; val: Counts };
 type Evaluation = { metrics: Counts; classification: { label: string; precision: number; recall: number; f1: number; samples: number }[]; confusion: number[][] };
 type Metrics = {
-  reference: Record<string, Counts>; reference_epoch: number;
   actual: { origin: string; epoch: number; labels: string[]; splits: Record<string, Evaluation> } | null;
-  status: { ready: boolean; message: string }; history: Epoch[]; report_curve: string;
+  history: Epoch[];
 };
 const PERCENT = (value: number) => `${number(value * 100)}%`;
-const origin = (value: string) => value === 'local_full' ? 'Huấn luyện lại trên toàn bộ dữ liệu'
-  : value === 'local_subset' ? 'Huấn luyện kiểm thử trên một phần Food-101' : 'Checkpoint theo cấu hình cục bộ';
 
 function Curve({ history, metric }: { history: Epoch[]; metric: 'loss' | 'top1' }) {
   const element = useRef<HTMLCanvasElement>(null);
@@ -71,11 +68,7 @@ function Assessment({ metrics }: { metrics: Metrics }) {
     data.recall == null ? '—' : PERCENT(data.recall)];
   return <Panel title="Huấn luyện và đánh giá">
     <Table heads={['Tập ảnh', 'Số ảnh', 'Top-1', 'Top-5', 'Macro-F1', 'Loss', 'Precision', 'Recall']}
-      rows={[
-        ...Object.entries(splits).map(([key, entry]) => values(`Chạy cục bộ · ${key === 'val' ? 'Validation' : 'Test'}`, entry.metrics)),
-        ...Object.entries(metrics.reference).map(([key, entry]) => values(`Báo cáo · ${key === 'val' ? 'Validation' : 'Test'}`, entry)),
-      ]} />
-    {metrics.actual && <p className="muted">{origin(metrics.actual.origin)} · Checkpoint epoch {metrics.actual.epoch}.</p>}
+      rows={Object.entries(splits).map(([key, entry]) => values(key === "val" ? "Validation" : "Test", entry.metrics))} />
     {metrics.history.length > 0 && <>
       <div className="legend"><span><i className="blue" />Training</span><span><i className="orange" />Validation</span></div>
       <div className="cols"><div><h3>Cross-entropy loss</h3><Curve history={metrics.history} metric="loss" /></div>
@@ -97,9 +90,6 @@ function Assessment({ metrics }: { metrics: Metrics }) {
       <p>Precision {PERCENT(row.precision)} · Recall {PERCENT(row.recall)} · F1 {PERCENT(row.f1)} · {row.samples} ảnh</p>
       <Table heads={['Nhãn dự đoán nhiều nhất', 'Số ảnh']} rows={ranking.map((entry) => [label(entry.label), entry.count])} />
     </details>}
-    <details><summary>Đường học tham chiếu của báo cáo · Epoch {metrics.reference_epoch} được chọn</summary>
-      <img className="figure" src={metrics.report_curve} alt="Đường loss và accuracy trong 30 epoch theo báo cáo gốc" />
-    </details>
   </Panel>;
 }
 
@@ -177,7 +167,7 @@ export function Food({ ready }: { ready: boolean }) {
           <button className="secondary" onClick={() => input.current?.click()}>Chọn tệp</button>
           <button className="primary" disabled={busy || !sample && !file} onClick={() => void run()}>{busy ? 'Đang phân loại…' : 'Phân loại ảnh'}</button>
         </div>
-        <p className="muted">{file ? file.name : sample ? `Nhãn mẫu: ${label(sample.label)} · ${sample.figure}` : 'JPEG, PNG hoặc WebP · tối đa 8 MB'}</p>
+        <p className="muted">{file ? file.name : sample ? `Nhãn mẫu: ${label(sample.label)}` : 'JPEG, PNG hoặc WebP · tối đa 8 MB'}</p>
         {error && <Notice type="error">{error}</Notice>}
       </Panel>
       <Panel title="Top-5 dự đoán">
@@ -188,7 +178,6 @@ export function Food({ ready }: { ready: boolean }) {
             <div><strong>{label(item.label)}</strong><span>{PERCENT(item.score)}</span></div>
             <div className="progress-bar"><span style={{ width: `${item.score * 100}%` }} /></div>
           </li>)}</ol>
-          <p className="muted">{origin(result.origin)} · Epoch {result.epoch}</p>
           {result.true_label && <p>{result.true_label === result.top5[0].label ? 'Top-1 trùng nhãn gốc.' : 'Top-1 khác nhãn gốc.'}</p>}
         </> : <Notice>{busy ? 'Mô hình đang xử lý ảnh.' : ready ? 'Chọn ảnh và nhấn Phân loại ảnh để xem kết quả.' : 'Đang chờ checkpoint Food-101 sẵn sàng.'}</Notice>}
         <p className="muted">Mô hình luôn xếp hạng trong 101 lớp Food-101. Điểm softmax cao vẫn có thể đi kèm dự đoán sai.</p>
@@ -201,7 +190,6 @@ export function Food({ ready }: { ready: boolean }) {
         }}>
         <img src={item.url} alt="" loading="lazy" /><span>{label(item.label)}</span>
       </button>)}</div> : <Notice>Chưa có ảnh mẫu. Bạn có thể tải ảnh từ máy tính.</Notice>}
-      {samples.length > 0 && <p className="muted">Ảnh được cắt từ Hình 1.1 và 1.4. Nhãn mẫu lấy từ báo cáo. Dự đoán tính lại trên ảnh đã cắt.</p>}
     </Panel>
     <Panel title="Quy trình mô hình">
       <div className="flow">{['Ảnh đầu vào', 'Tiền xử lý', 'EfficientNet-B0', 'Vector 1.280 chiều', 'Linear Classifier', 'Top-5'].map((step) => <span key={step}>{step}</span>)}</div>

@@ -1,8 +1,8 @@
 import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import './styles.css'
-import { api, number } from './api'
-import { Icon, Metric, Notice, Panel } from './ui'
+import { api } from './api'
+import { Icon, Notice, Panel } from './ui'
 const Food = lazy(() => import('./food').then((module) => ({ default: module.Food })))
 const Route = lazy(() => import('./route').then((module) => ({ default: module.Route })))
 const Logic = lazy(() => import('./logic').then((module) => ({ default: module.Logic })))
@@ -15,8 +15,6 @@ const NAV = [
 ] as const
 type Page = typeof NAV[number]['id']
 type Health = { status: string; food: { ready: boolean }; route: { ready: boolean }; logic: { ready: boolean } }
-type Score = { score: number; total: number; extra: number; extraTotal: number; basic: number; hidden: number };
-type Summary = { food: { epoch: number; top1: number } | null; route: Score | null; logic: Score | null };
 type Team = { instructor: string; group: string; students: string[] }
 const SUBJECTS = [
   { id: 'food', title: 'Phân loại ảnh món ăn', line: 'EfficientNet-B0 · Food-101', description: 'Thử một ảnh có sẵn hoặc tải ảnh của bạn để xem năm nhãn mô hình dự đoán.' },
@@ -29,7 +27,7 @@ function currentPage(): Page {
   return NAV.find((item) => item.id === value)?.id ?? 'home';
 }
 
-function Home({ team, summary }: { team?: Team; summary?: Summary }) {
+function Home({ team }: { team?: Team }) {
   return <>
     <section className="hero">
       <div className="hero-text">
@@ -38,7 +36,7 @@ function Home({ team, summary }: { team?: Team; summary?: Summary }) {
         <p>Trình diễn tương tác về học từ dữ liệu, tìm kiếm đường đi và suy luận logic.</p>
         <a className="button hero-button" href="#food">Bắt đầu trình diễn</a>
       </div>
-      <div className="hero-photos" aria-label="Ảnh món ăn Food-101 trong báo cáo">
+      <div className="hero-photos" aria-label="Ảnh mẫu Food-101">
         <img src="/assets-local/sample-images/pho.jpg" alt="Phở" />
         <img src="/assets-local/sample-images/sushi.jpg" alt="Sushi" />
         <img src="/assets-local/sample-images/pizza.jpg" alt="Pizza" />
@@ -52,13 +50,6 @@ function Home({ team, summary }: { team?: Team; summary?: Summary }) {
         <p>{subject.description}</p><strong>Mở demo</strong>
       </a>)}
     </div>
-    {summary && <Panel title="Kết quả chạy cục bộ">
-      <div className="metrics">
-        {summary.food && <Metric title="Food-101 · Top-1 trên Test">{number(summary.food.top1 * 100)}%</Metric>}
-        {summary.route && <Metric title="Route Planning · Grader">{number(summary.route.score)} / {number(summary.route.total)}</Metric>}
-        {summary.logic && <Metric title="Logic · Grader">{number(summary.logic.score)} / {number(summary.logic.total)}</Metric>}
-      </div>
-    </Panel>}
     <Panel title="Thông tin báo cáo" className="team-panel">
       <div className="team-row"><div><span>Học phần</span><strong>Nền tảng Trí tuệ nhân tạo</strong></div>
         {team && <><div><span>Giảng viên hướng dẫn</span><strong>{team.instructor}</strong></div>
@@ -73,7 +64,6 @@ function App() {
   const [generation, reset] = useState(0);
   const [health, setHealth] = useState<Health>();
   const [team, setTeam] = useState<Team>();
-  const [summary, setSummary] = useState<Summary>();
   const [full, setFull] = useState(Boolean(document.fullscreenElement));
   const [error, setError] = useState('');
   useEffect(() => {
@@ -91,7 +81,6 @@ function App() {
     void update();
     const id = window.setInterval(update, 8000);
     void api<Team>('/assets-local/team.json', undefined, controller.signal).then(setTeam).catch(() => {});
-    void api<Summary>('/assets-local/test-summary.json', undefined, controller.signal).then(setSummary).catch(() => {});
     return () => { window.clearInterval(id); controller.abort(); };
   }, []);
 
@@ -124,23 +113,12 @@ function App() {
       </header>
       <main className="main" id="content" key={generation}>
         {error && <Notice type="error">{error}</Notice>}
-        {page === 'home' && <Home team={team} summary={summary} />}
+        {page === 'home' && <Home team={team} />}
         <Suspense fallback={<Notice>Đang tải phần trình diễn…</Notice>}>
           {page === 'food' && <Food ready={health?.food.ready ?? false} />}
           {page === 'route' && <Route />}
           {page === 'logic' && <Logic />}
         </Suspense>
-        {(page === 'route' || page === 'logic') && summary?.[page] && (() => {
-          const result = summary[page];
-          return <Panel title="Kết quả bộ chấm cục bộ">
-            <div className="metrics">
-              <Metric title="Điểm bài tập">{number(result.score)} / {number(result.total)}</Metric>
-              {result.extraTotal > 0 && <Metric title="Điểm cộng">{number(result.extra)} / {number(result.extraTotal)}</Metric>}
-              {result.hidden > 0 && <Metric title="Phần hidden đã chạy">{result.hidden}</Metric>}
-            </div>
-            <p className="muted">Bộ chấm Stanford CS221 Spring 2025 chạy trên máy demo. Các phần hidden chỉ ghi nhận chạy trong giới hạn của bộ chấm.</p>
-          </Panel>;
-        })()}
       </main>
     </div>
   </div>;

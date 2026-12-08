@@ -15,7 +15,7 @@ test('responsive homepage, navigation and offline assets', async ({ page }) => {
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Nền tảng Trí tuệ nhân tạo' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Kết quả chạy cục bộ' })).toBeVisible();
+  await expect(page.getByText(/Kết quả chạy cục bộ|Kết quả bộ chấm cục bộ|Grader|Phần hidden đã chạy/i)).toHaveCount(0);
   for (const [width, height] of [[1366, 768], [1920, 1080], [390, 844]]) {
     await page.setViewportSize({ width, height });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

@@ -78,7 +78,7 @@ function Family() {
   return <div className="split">
     <Panel title="Bốn công thức vị từ">
       {state.result?.formulas.map((item) => <div className="law-item" key={item.id}><h3>{item.id} · {item.description}</h3><div className="formula">{item.formula}</div></div>)}
-      <p className="muted">Trong báo cáo, đối số thứ nhất của Parent là cha hoặc mẹ. Với Child, đối số thứ nhất là người con.</p>
+      <p className="muted">Đối số thứ nhất của Parent là cha hoặc mẹ. Với Child, đối số thứ nhất là người con.</p>
     </Panel>
     <Panel title="Truy vấn quan hệ gia đình">
       <form onSubmit={(event) => { event.preventDefault(); void run(question); }}>
@@ -154,8 +154,9 @@ function Parity() {
           <p className="muted">Larger có thể phản xạ ở các phần tử nằm trên chu trình. Bảng kiểm chứng chỉ áp dụng cho các miền đã liệt kê.</p>
         </Panel>
       </div>
-      <Panel title="Lập luận tổng quát theo hai trường hợp"><img className="figure" src="/assets-local/report/image9.png"
-        alt="Hai sơ đồ trong báo cáo mô tả chuỗi successor cho số chẵn và số lẻ" /></Panel>
+      <Panel title="Lập luận tổng quát">
+        <p>Chọn một phần tử bất kỳ x và gọi y là phần tử kế tiếp của x. Nếu y chẵn, y lớn hơn x theo ràng buộc về phần tử kế tiếp. Nếu y lẻ, phần tử kế tiếp z của y là chẵn và lớn hơn y. Tính bắc cầu cho z lớn hơn x.</p>
+      </Panel>
     </>}
   </>;
 }
