@@ -14,3 +14,5 @@
 - 2026-12-03 15:04 ICT · WEB-02, DOC-01. Playwright 4/4 sau khi chạy bản build tĩnh, sửa locator tiếng Việt và kiểm tra toàn bộ ba module. Chrome không có request ra ngoài trong kịch bản offline. Lưu ảnh 1366x768, 1920x1080, 390x844 và ảnh ba module trong logs/screenshots/20261203-150310/. Upstream origin/main đã xác minh.
 
 - 2026-12-03 15:07 ICT · WEB-02, GIT-01. Đã push và xác minh commit 4b4ff94 trên main. Thêm phần hiển thị điểm grader và kết quả Test Food-101 từ log thực tế, bảng năm lớp recall thấp nhất và diễn giải bitmask. Build và Chrome 4/4 sau cập nhật. Ảnh phiên 20261203-150722.
+
+- 2026-12-08 11:22 ICT · UI-01–02. Gỡ thông tin nội bộ và cập nhật khung trình diễn. Build và Playwright 4/4 ở mỗi mốc. Commit gỡ dữ liệu nội bộ b9bfa93.

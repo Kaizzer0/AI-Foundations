@@ -24,9 +24,9 @@ test('responsive homepage, navigation and offline assets', async ({ page }) => {
   await page.getByRole('button', { name: 'Toàn màn hình', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Thoát toàn màn hình' })).toBeVisible();
   await page.getByRole('button', { name: 'Thoát toàn màn hình' }).click();
-  await page.getByRole('link', { name: 'Route Planning', exact: true }).click();
+  await page.getByRole('link', { name: 'Tìm đường', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bản đồ Stanford' })).toBeVisible();
-  await page.getByRole('link', { name: 'Logic', exact: true }).click();
+  await page.getByRole('link', { name: 'Suy luận logic', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bảng chân trị' })).toBeVisible();
   await page.getByRole('button', { name: 'Đặt lại demo' }).click();
   await expect(page.getByRole('heading', { name: 'Công thức logic' })).toBeVisible();

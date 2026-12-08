@@ -8,3 +8,5 @@ Demo đang chạy tại http://127.0.0.1:5173. Backend http://127.0.0.1:8000. `l
 - Git root AI-Foundations. `main` theo dõi `origin/main` ở Kaizzer0/AI-Foundations. Bản công khai chứa tệp đã rà soát. Thư viện và lời giải Stanford, bản sao báo cáo, dataset, checkpoint và log thô nằm trong bản cục bộ.
 
 Nếu tiếp tục, ưu tiên đọc [giới hạn](../docs/KNOWN_LIMITATIONS.md). Việc tái lập nguyên checkpoint epoch 26 cần ZIP/config/checkpoint của nhóm. Không cần chạy huấn luyện lại để dùng checkpoint hiện tại.
+
+- UI-01–02 · Gỡ thông tin nội bộ và cập nhật khung trình diễn. Build và Playwright 4/4 ở mỗi mốc. Commit gỡ dữ liệu nội bộ b9bfa93.

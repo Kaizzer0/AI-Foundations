@@ -16,3 +16,4 @@
 | WEB-02 | Xác minh trình duyệt và kịch bản offline | DONE |
 | DOC-01 | Đối chiếu hình/bảng và kịch bản 12 phút | DONE |
 | GIT-01 | Git, lọc tài nguyên, push và đổi tên nhánh main | DONE |
+| UI-01–02 | Gỡ thông tin nội bộ và cập nhật khung trình diễn | DONE |
