@@ -14,3 +14,5 @@ Nếu tiếp tục, ưu tiên đọc [giới hạn](../docs/KNOWN_LIMITATIONS.md
 - UI-03 · Phân loại món ăn và sơ đồ sáu bước. Build và Playwright 5/5, gồm mô hình chưa sẵn sàng và ảnh không hợp lệ.
 
 - UI-04 · Thiết lập hành trình, bản đồ và hủy kết quả cũ. Build và Playwright 6/6. Kiểm tra tuyến 0 m và phản hồi trả về trễ sau khi đổi điểm đến.
+
+- UI-05 · Đồng bộ bảng chân trị và diễn giải kết luận suy luận. Build, Playwright 6/6 và pytest API 24/24.

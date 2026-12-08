@@ -138,8 +138,6 @@ tbody tr:nth-child(even) { background: #f8faff; }
 .sample:hover { color: var(--blue-dark); border-color: var(--blue); }
 .sample img { width: 100%; aspect-ratio: 1.6; object-fit: cover; }
 .sample span { display: block; padding: 7px 4px; overflow-wrap: anywhere; font-size: .85rem; }
-.flow { display: flex; flex-wrap: wrap; gap: 9px; margin: 11px 0; }
-.flow span, .tag { color: #22497f; background: #edf3ff; border: 1px solid #d8e4fa; border-radius: 7px; padding: 7px 10px; font-size: .87rem; font-weight: 650; }
 .chart { width: 100%; height: clamp(195px, 22vw, 290px); display: block; }
 .training-legend { margin: 14px 0 10px; }
 .secondary-details > details { margin: 0; }
@@ -162,7 +160,7 @@ summary { cursor: pointer; color: #204a86; font-weight: 650; }
 .trace-progress progress { flex: 1; min-width: 50px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 9px 0 13px; }
 .chips button { min-height: 29px; font-size: .86rem; background: #edf3ff; color: #234e91; padding: 4px 8px; border-color: #cbdcf8; }
-.formula { overflow-x: auto; border: 1px solid #dbe5f5; background: #f4f7fc; color: #1b3c75; padding: 9px 11px; border-radius: 8px; overflow-wrap: anywhere; line-height: 1.5; margin: 9px 0; font-family: 'Cambria Math', Cambria, 'Segoe UI', serif; font-size: 1.07rem; }
+.formula { overflow-x: auto; border: 1px solid #dbe5f5; background: #f4f7fc; color: #1b3c75; padding: 9px 11px; border-radius: 8px; overflow-wrap: anywhere; line-height: 1.5; margin: 9px 0; font-family: 'Cambria Math', Cambria, 'Segoe UI', serif; font-size: 1.17rem; }
 blockquote { margin: 11px 0; border-left: 3px solid #8aacf4; padding: 4px 10px; color: #25487c; }
 .toggle-group, .example-list { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #f7faff; border-radius: 8px; padding: 7px 10px; margin: 0; }
@@ -325,3 +323,13 @@ blockquote { margin: 11px 0; border-left: 3px solid #8aacf4; padding: 4px 10px; 
 .map-legend .blue { width: 17px; height: 4px; border-radius: 4px; }
 .comparison-note { margin: 12px 0 0; }
 @media (max-width: 850px) { .route-layout .map { height: clamp(280px, 44vh, 480px); } }
+
+.subexpressions, .syntax-list { padding-inline-start: 22px; line-height: 1.55; }
+.subexpressions { margin: 8px 0; }
+.subexpressions li + li, .syntax-list li + li { margin-top: 6px; }
+.syntax-list code { font-weight: 650; }
+tbody tr[aria-current=true] { background: #e4efff; font-weight: 700; }
+tbody tr[aria-current=true] td:first-child { box-shadow: inset 4px 0 var(--blue); color: var(--blue-dark); }
+tbody tr.valid-row { background: #e3f5ed; font-weight: 650; }
+.logic-concepts { margin: 18px 0 9px; }
+.example-list button[aria-pressed=true] { background: #e4efff; border-color: #8aaae2; }

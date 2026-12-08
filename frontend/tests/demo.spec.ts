@@ -93,31 +93,46 @@ test('routes, waypoints, UCS/A* and simulation controls', async ({ page }) => {
 test('propositional, first-order, puzzle, parity and parser', async ({ page }) => {
   await page.goto('/#logic');
   await page.getByLabel('Câu hỏi').selectOption('1c');
-  await page.getByLabel('Day', { exact: true }).check();
-  await page.getByLabel('Night', { exact: true }).check();
+  await page.getByLabel('Ban ngày (Day)', { exact: true }).check();
+  await page.getByLabel('Ban đêm (Night)', { exact: true }).check();
   await expect(page.getByText(/Giá trị công thức Sai/)).toBeVisible();
-  await page.getByRole('button', { name: 'Vị từ', exact: true }).click();
+  const row = page.locator('tbody tr[aria-current=true]');
+  await expect(row).toHaveCount(1);
+  await expect(row.getByRole('cell').nth(1)).toHaveText('Đúng');
+  await expect(row.getByRole('cell').nth(2)).toHaveText('Đúng');
+  await expect(row.getByRole('cell').nth(3)).toHaveText('Đúng');
+  await expect(row.getByRole('cell').nth(4)).toHaveText('Sai');
+  await page.getByLabel('Ban đêm (Night)', { exact: true }).uncheck();
+  await expect(row.getByRole('cell').nth(2)).toHaveText('Sai');
+  await expect(row.getByRole('cell').nth(4)).toHaveText('Đúng');
+  await page.getByRole('button', { name: 'Logic vị từ', exact: true }).click();
   await page.getByRole('button', { name: 'Truy vấn gia đình' }).click();
-  await expect(page.getByText('Yes.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Liar Puzzle' }).click();
+  await expect(page.getByText('Suy ra được', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Câu đố người nói dối' }).click();
   await page.getByRole('button', { name: 'Từng trường hợp' }).click();
   await expect(page.getByText('1/64 tổ hợp')).toBeVisible();
   await page.getByRole('button', { name: 'Chạy toàn bộ' }).click();
   await expect(page.getByText('Người nói thật', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Chẵn và lẻ' }).click();
+  await page.getByRole('button', { name: 'Suy luận số chẵn và số lẻ' }).click();
   await expect(page.getByRole('columnheader', { name: 'Phản ví dụ' })).toBeVisible();
-  await page.getByRole('button', { name: 'Semantic Parsing' }).click();
+  await page.getByRole('button', { name: 'Phân tích ngôn ngữ (Semantic Parsing)' }).click();
   await page.getByRole('button', { name: 'Chạy suy luận' }).click();
-  await expect(page.getByText('Yes.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Suy ra được', { exact: true })).toBeVisible();
   await page.screenshot({ path: `${screenshots}/logic-resolution.png`, fullPage: true });
+  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Xóa cơ sở tri thức' }).click();
   await page.getByRole('button', { name: 'Chạy suy luận' }).click();
-  await expect(page.getByText("I don't know.", { exact: true })).toBeVisible();
+  await expect(page.getByText('Chưa đủ thông tin để kết luận', { exact: true })).toBeVisible();
   await page.getByLabel('Câu đầu vào').fill('Who built this?');
   await page.getByRole('button', { name: 'Chỉ phân tích' }).click();
   await expect(page.getByRole('alert')).toContainText('văn phạm');
   await page.getByRole('button', { name: 'Giải thích suy luận' }).click();
-  await expect(page.getByRole('heading', { name: 'Explainability, Soundness và Completeness' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Quy trình suy luận' })).toBeVisible();
+  const steps = page.locator('.process-pipeline > li');
+  await expect(steps).toHaveCount(6);
+  for (const [index, title] of ['Câu tiếng Anh', 'Công thức logic', 'Cơ sở tri thức', 'Chuẩn hóa CNF', 'Hợp giải', 'Kết luận'].entries()) {
+    await expect(steps.nth(index)).toContainText(title);
+  }
 });
 
 test('food pipeline and unavailable model prevent prediction', async ({ page, request }) => {
