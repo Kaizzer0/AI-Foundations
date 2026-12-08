@@ -24,3 +24,5 @@
 - 2026-12-08 11:32 ICT · UI-05. Đồng bộ bảng chân trị và diễn giải kết luận suy luận. Build, Playwright 6/6 và pytest API 24/24.
 
 - 2026-12-08 11:41 ICT · UI-06. Kiểm thử hồi quy, responsive và tinh chỉnh trình chiếu. Build và Playwright 14/14. Kiểm tra riêng Chrome với hai tiến trình mới trên 5174 và 8012, không lỗi console hoặc HTTP.
+
+- 2026-12-08 11:45 ICT · UI-07. Khởi động lại khi dịch vụ demo vẫn đang chạy. start.ps1 PASS hai lần với PID backend ghi cũ, giữ PID hiện hành. Build và Playwright chọn lọc 1/1.

@@ -13,14 +13,26 @@ try {
     if (Test-Path -LiteralPath $statePath) {
         $old = Get-Content -Raw -LiteralPath $statePath | ConvertFrom-Json
         $active = @($old.processes | Where-Object { Get-DemoProcess $_ })
-        if ($active.Count -eq 2) {
+        $loopback = '^http://127\.0\.0\.1:\d+$'
+        if ($old.backend -match $loopback -and $old.frontend -match $loopback) {
             try {
-                Invoke-WebRequest -UseBasicParsing -Uri "$($old.backend)/api/health" -TimeoutSec 5 | Out-Null
-                Invoke-WebRequest -UseBasicParsing -Uri $old.frontend -TimeoutSec 5 | Out-Null
-                Write-Host "Website: $($old.frontend)  Backend: $($old.backend)"
-                return
-            } catch { Write-Warning 'Restarting the recorded demo services.' }
+                $backendHealth = Invoke-RestMethod -Uri "$($old.backend)/api/health" -TimeoutSec 5
+                $frontendHealth = Invoke-RestMethod -Uri "$($old.frontend)/api/health" -TimeoutSec 5
+                $page = Invoke-WebRequest -UseBasicParsing -Uri $old.frontend -TimeoutSec 5
+                $modules = @('food', 'route', 'logic')
+                $invalidModules = @($modules | Where-Object {
+                    $backendHealth.$_.ready -isnot [bool] -or $frontendHealth.$_.ready -isnot [bool]
+                })
+                if ($backendHealth.status -eq 'ok' -and $frontendHealth.status -eq 'ok' -and
+                    $page.Content -match '<title>[^<]*CT223H</title>' -and $invalidModules.Count -eq 0) {
+                    Write-Host "Website: $($old.frontend)  Backend: $($old.backend)"
+                    return
+                }
+            } catch {
+                Write-Warning 'Could not verify the recorded demo endpoints.'
+            }
         }
+        if ($active.Count -gt 0) { Write-Warning 'Restarting the recorded demo services.' }
         $active | ForEach-Object { Stop-DemoProcess $_ }
     }
     $py = Join-Path $root '.venv/Scripts/python.exe'
